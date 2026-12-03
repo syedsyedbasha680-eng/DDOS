@@ -1,0 +1,276 @@
+{% extends 'users/userbase.html' %}
+{% load static %}
+
+{% block contents %}
+<style>
+    /* Training Page Styling */
+    .training-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 70vh;
+        padding: 40px 20px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .training-card {
+        background: rgba(255, 255, 255, 0.98);
+        backdrop-filter: blur(20px);
+        border-radius: 20px;
+        padding: 50px;
+        max-width: 600px;
+        width: 100%;
+        box-shadow: 0 8px 32px rgba(0, 255, 255, 0.2);
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .training-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #00ffff, #ff00ff, #00ffff);
+        background-size: 200% 100%;
+        animation: borderGlow 3s linear infinite;
+    }
+
+    @keyframes borderGlow {
+        0% { background-position: 0% 0; }
+        100% { background-position: 200% 0; }
+    }
+
+    .training-icon {
+        font-size: 100px;
+        margin-bottom: 30px;
+        animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+    }
+
+    .training-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #00ffff 0%, #0080ff 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 20px;
+    }
+
+    .training-description {
+        color: #555;
+        font-size: 1.1rem;
+        line-height: 1.8;
+        margin-bottom: 30px;
+    }
+
+    .training-info {
+        background: rgba(0, 255, 255, 0.1);
+        padding: 20px;
+        border-radius: 12px;
+        margin-bottom: 30px;
+        border-left: 4px solid #00ffff;
+        text-align: left;
+    }
+
+    .training-info h3 {
+        color: #0a0e27;
+        margin-bottom: 15px;
+        font-size: 1.2rem;
+    }
+
+    .training-info ul {
+        list-style: none;
+        padding: 0;
+    }
+
+    .training-info li {
+        padding: 8px 0;
+        color: #555;
+    }
+
+    .training-info li::before {
+        content: '✓ ';
+        color: #00ffff;
+        font-weight: bold;
+        margin-right: 8px;
+    }
+
+    .train-button {
+        display: inline-block;
+        padding: 18px 50px;
+        background: linear-gradient(135deg, #00ffff 0%, #0080ff 100%);
+        color: #0a0e27;
+        text-decoration: none;
+        border-radius: 12px;
+        font-size: 1.3rem;
+        font-weight: 700;
+        transition: all 0.3s ease;
+        box-shadow: 0 6px 20px rgba(0, 255, 255, 0.4);
+        border: none;
+        cursor: pointer;
+    }
+
+    .train-button:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 30px rgba(0, 255, 255, 0.6);
+    }
+
+    /* Loading Overlay */
+    .loading-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(10, 14, 39, 0.95);
+        z-index: 9999;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+    }
+
+    .loading-overlay.active {
+        display: flex;
+    }
+
+    .spinner {
+        width: 80px;
+        height: 80px;
+        border: 8px solid rgba(0, 255, 255, 0.1);
+        border-top: 8px solid #00ffff;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    .loading-text {
+        color: #00ffff;
+        font-size: 1.3rem;
+        margin-top: 20px;
+        text-shadow: 0 0 20px rgba(0, 255, 255, 0.6);
+    }
+
+    .loading-subtext {
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 1rem;
+        margin-top: 10px;
+    }
+</style>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+    <div class="loading-text">🤖 Training Model...</div>
+    <div class="loading-subtext">This will take 5-8 seconds</div>
+</div>
+
+<!-- Success Message -->
+{% if messages %}
+    <div style="position: fixed; top: 20px; right: 20px; z-index: 10000;">
+        {% for message in messages %}
+            <div style="background: linear-gradient(135deg, #00ffff 0%, #0080ff 100%); color: #0a0e27; padding: 15px 25px; border-radius: 10px; margin-bottom: 10px; box-shadow: 0 4px 15px rgba(0, 255, 255, 0.4); font-weight: 600;">
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<div class="training-container">
+        <div class="training-card">
+            <div class="training-icon">🤖</div>
+            <h1 class="training-title">Train ML Model</h1>
+
+            <!-- Metrics Display at Top -->
+            {% if latest_accuracy %}
+            <div style="background: rgba(0, 255, 255, 0.1); padding: 15px; border-radius: 12px; margin: 20px 0; border-left: 4px solid #00ffff;">
+                <h3 style="color: #0a0e27; margin-bottom: 10px; font-size: 1.2rem;">🎯 Current Model Performance</h3>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 10px;">
+                    <div style="text-align: center;">
+                        <div style="font-size: 1.5rem; font-weight: 700; background: linear-gradient(135deg, #00ffff 0%, #0080ff 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                            {{ latest_accuracy.accuracy }}%
+                        </div>
+                        <div style="color: #555; font-size: 0.8rem;">Accuracy</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 1.5rem; font-weight: 700; background: linear-gradient(135deg, #00ffff 0%, #0080ff 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                            {{ latest_accuracy.precision }}%
+                        </div>
+                        <div style="color: #555; font-size: 0.8rem;">Precision</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 1.5rem; font-weight: 700; background: linear-gradient(135deg, #00ffff 0%, #0080ff 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                            {{ latest_accuracy.recall }}%
+                        </div>
+                        <div style="color: #555; font-size: 0.8rem;">Recall</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 1.5rem; font-weight: 700; background: linear-gradient(135deg, #00ffff 0%, #0080ff 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                            {{ latest_accuracy.f1_score }}%
+                        </div>
+                        <div style="color: #555; font-size: 0.8rem;">F1-Score</div>
+                    </div>
+                </div>
+                <p style="color: #555; font-size: 0.9rem; margin-top: 5px;">Your model is ready for DDoS detection!</p>
+            </div>
+            {% endif %}
+
+            <p class="training-description">
+                Train the Random Forest machine learning model to detect DDOS attacks with high accuracy.
+            </p>
+
+        <div class="training-info">
+            <h3>Training Details:</h3>
+            <ul>
+                <li>Dataset: 3,000 network traffic samples</li>
+                <li>Algorithm: Random Forest Classifier</li>
+                <li>Trees: 20 decision trees</li>
+                <li>Expected Time: 5-8 seconds</li>
+                <li>Expected Accuracy: 85-95%</li>
+            </ul>
+        </div>
+
+        <form method="GET" action="{% url 'training' %}" id="trainingForm">
+            <input type="hidden" name="start_training" value="true">
+            <button type="submit" class="train-button">
+                🚀 Start Training
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Show loading spinner when form is submitted
+    document.getElementById('trainingForm').addEventListener('submit', function() {
+        document.getElementById('loadingOverlay').classList.add('active');
+        // Don't prevent default - let the form submit naturally
+        // The loading overlay will be hidden automatically when the new page loads
+    });
+
+    // Auto-hide success messages after 5 seconds
+    setTimeout(function() {
+        const messages = document.querySelectorAll('[style*="position: fixed"]');
+        messages.forEach(function(msg) {
+            msg.style.transition = 'opacity 0.5s';
+            msg.style.opacity = '0';
+            setTimeout(function() {
+                msg.remove();
+            }, 500);
+        });
+    }, 5000);
+</script>
+
+{% endblock %}

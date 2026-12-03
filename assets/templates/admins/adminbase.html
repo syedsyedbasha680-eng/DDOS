@@ -1,0 +1,176 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel</title>
+    
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@700&display=swap">
+    
+    
+    <style>
+        /* Beautiful DDOS Attack Detection Themed Background */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            color: #fff;
+            background: #0a0e27;
+            background-image:
+                linear-gradient(135deg, rgba(13, 27, 62, 0.95) 0%, rgba(25, 20, 50, 0.95) 100%),
+                repeating-linear-gradient(90deg, transparent, transparent 2px, rgba(0, 255, 255, 0.03) 2px, rgba(0, 255, 255, 0.03) 4px),
+                repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 255, 255, 0.03) 2px, rgba(0, 255, 255, 0.03) 4px);
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Cyber Security Network Pattern */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                radial-gradient(circle at 20% 30%, rgba(0, 255, 255, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(255, 0, 100, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(100, 0, 255, 0.1) 0%, transparent 50%);
+            z-index: 0;
+            animation: pulseGlow 8s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        /* Animated Circuit Lines */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                linear-gradient(90deg, transparent 0%, rgba(0, 255, 255, 0.1) 50%, transparent 100%);
+            background-size: 200% 100%;
+            z-index: 0;
+            animation: scanLine 4s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes scanLine {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        /* Ensure content is above background */
+        header, nav, footer, #main-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            background: linear-gradient(90deg, #442fbb, #ff5722);
+
+            color: #fff;
+            padding: 20px 0;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            {% comment %} text-transform: uppercase; {% endcomment %}
+            letter-spacing: 2px;
+            
+
+            font-family: "Caveat", cursive;
+  font-optical-sizing: auto;
+  font-weight: <weight>;
+  font-style: normal;
+        }
+        
+
+        nav {
+            background: linear-gradient(90deg, #fbc02d, #fff9c4); /* Dark yellow to light yellow gradient */
+
+            padding: 10px 0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        nav ul {
+            list-style-type: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+        }
+
+        nav ul li {
+            margin: 0 15px;
+        }
+
+        nav ul li a {
+            text-decoration: none;
+            color: #fff;
+            font-size: 1.1rem;
+            padding: 10px 20px;
+            border-radius: 5px;
+            transition: background 0.3s ease, color 0.3s ease, transform 0.2s ease;
+        }
+
+        nav ul li a:hover,
+        nav ul li a.active {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: #fff;
+            transform: scale(1.05);
+        }
+
+        footer {
+            background-color: #2c3e50;
+            color: #fff;
+            text-align: center;
+            padding: 10px 0;
+            box-shadow: 0 -2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        footer p {
+            margin: 0;
+            font-size: 0.9rem;
+        }
+    </style>
+    <link rel="stylesheet" type="text/css" href="{% static 'css/styles.css' %}">
+</head>
+<body>
+<header>
+    <h1>DDoS Attack Detection System Using Machine Learning</h1>
+</header>
+
+<nav>
+    <ul>
+        <li><a href="{% url 'AdminHome' %}">Home</a></li>
+        <li><a href="{% url 'RegisterUsersView' %}">User Details</a></li>
+        <li><a href="{% url 'index' %}">Logout</a></li>
+    </ul>
+</nav>
+
+{% block contents %}
+{% endblock %}
+
+<footer>
+    <p>&copy; 2026 Your Company. All rights reserved.</p>
+</footer>
+
+</body>
+</html>

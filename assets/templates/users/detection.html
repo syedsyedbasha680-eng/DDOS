@@ -1,0 +1,136 @@
+{% extends 'users/userbase.html' %}
+{% load static %}
+
+{% block contents %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis Result</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f4f4f9;
+            color: #333;
+            margin: 0;
+            padding: 0;
+            text-align: center; /* Center-align text for better aesthetics */
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            color: #007bff;
+            margin-bottom: 20px;
+            font-size: 24px; /* Increased font size for heading */
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border: 2px solid #007bff; /* Thicker border */
+            border-radius: 5px;
+            background-color: #e7f3ff; /* Light blue background */
+            font-size: 20px; /* Increased font size for the result */
+            font-weight: bold; /* Bold text for emphasis */
+        }
+
+        .precautions {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: left;
+        }
+
+        .precautions.ddos {
+            background-color: #ffebee;
+            border: 2px solid #f44336;
+        }
+
+        .precautions.benign {
+            background-color: #e8f5e8;
+            border: 2px solid #4caf50;
+        }
+
+        .precautions h3 {
+            margin-top: 0;
+            color: #333;
+            font-size: 18px;
+        }
+
+        .precautions ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+
+        .precautions li {
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .back-button {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            text-decoration: none; /* Remove underline */
+            transition: background-color 0.3s;
+        }
+
+        .back-button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>DDoS Attack Detection analysis result:</h2>
+        <div class="result">
+            <p>{{ result }}</p>
+        </div>
+        
+        {% if result == "DDoS" %}
+        <div class="precautions ddos">
+            <h3>🚨 DDoS Attack Detected - Immediate Actions Required</h3>
+            <ul>
+                <li><strong>Contact your network administrator immediately</strong> to investigate the attack source</li>
+                <li><strong>Enable DDoS protection services</strong> if available (Cloudflare, Akamai, etc.)</li>
+                <li><strong>Implement rate limiting</strong> on your network infrastructure</li>
+                <li><strong>Monitor network traffic</strong> closely for unusual patterns</li>
+                <li><strong>Consider temporary service suspension</strong> if the attack is severe</li>
+                <li><strong>Document the incident</strong> with timestamps and attack characteristics</li>
+                <li><strong>Notify affected users</strong> about potential service disruptions</li>
+            </ul>
+        </div>
+        {% elif result == "Benign" %}
+        <div class="precautions benign">
+            <h3>✅ Normal Traffic Detected - Security Best Practices</h3>
+            <ul>
+                <li><strong>Continue monitoring</strong> your network traffic regularly</li>
+                <li><strong>Keep security systems updated</strong> with latest patches</li>
+                <li><strong>Implement multi-layered security</strong> (firewalls, IDS, IPS)</li>
+                <li><strong>Regular security audits</strong> and penetration testing</li>
+                <li><strong>Employee training</strong> on cybersecurity awareness</li>
+                <li><strong>Backup critical data</strong> regularly</li>
+                <li><strong>Use strong authentication</strong> and access controls</li>
+            </ul>
+        </div>
+        {% endif %}
+        
+        <a href="{% url 'prediction' %}" class="back-button">Back to Input Form</a> <!-- Add a back button -->
+    </div>
+</body>
+</html>
+{% endblock %}

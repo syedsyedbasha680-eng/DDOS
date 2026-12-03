@@ -1,0 +1,278 @@
+{% extends 'users/userbase.html' %}
+{% load static %}
+
+{% block contents %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>DDoS Attack Detection System Using Machine Learning</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f4f4f9;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Loading Spinner */
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 14, 39, 0.95);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .spinner {
+            width: 80px;
+            height: 80px;
+            border: 8px solid rgba(0, 255, 255, 0.1);
+            border-top: 8px solid #00ffff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: #00ffff;
+            font-size: 1.3rem;
+            margin-top: 20px;
+            text-shadow: 0 0 20px rgba(0, 255, 255, 0.6);
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 255, 255, 0.2);
+            position: relative;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #00ffff, #ff00ff, #00ffff);
+            background-size: 200% 100%;
+            animation: borderGlow 3s linear infinite;
+            border-radius: 16px 16px 0 0;
+        }
+
+        @keyframes borderGlow {
+            0% { background-position: 0% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        h1 {
+            text-align: center;
+            background: linear-gradient(135deg, #00ffff 0%, #0080ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #0a0e27;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        input[type="number"]:focus {
+            border-color: #00ffff;
+            outline: none;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.3);
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #00ffff 0%, #0080ff 100%);
+            color: #0a0e27;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 255, 255, 0.4);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 255, 255, 0.6);
+        }
+
+        .note {
+            background: rgba(0, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #00ffff;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <div class="loading-text">🔍 Analyzing Network Traffic...</div>
+    </div>
+
+    <div class="container">
+        <h1>🛡️ Input Network Flow for DDoS Analysis</h1>
+        <div class="note">
+            <strong>Note:</strong> Ensure the model is trained first by visiting the Training page. All fields are pre-filled with sample values for testing.
+        </div>
+        <form method="post" action="{% url 'prediction' %}" id="predictionForm">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="tcp_srcport">TCP Source Port:</label>
+                <input type="number" name="tcp_srcport" required placeholder="Ex: 53566" value="53566">
+            </div>
+
+            <div class="form-group">
+                <label for="tcp_dstport">TCP Destination Port:</label>
+                <input type="number" name="tcp_dstport" required placeholder="Ex: 8000" value="8000">
+            </div>
+
+            <div class="form-group">
+                <label for="ip_proto">IP Protocol:</label>
+                <input type="number" name="ip_proto" required placeholder="Ex: 6" value="6">
+            </div>
+
+            <div class="form-group">
+                <label for="frame_len">Frame Length:</label>
+                <input type="number" name="frame_len" required placeholder="Ex: 66" value="66">
+            </div>
+
+            <div class="form-group">
+                <label for="tcp_flags_syn">TCP SYN Flag:</label>
+                <input type="number" name="tcp_flags_syn" required placeholder="0 or 1" value="0">
+            </div>
+
+            <div class="form-group">
+                <label for="tcp_flags_reset">TCP RESET Flag:</label>
+                <input type="number" name="tcp_flags_reset" required placeholder="0 or 1" value="0">
+            </div>
+
+            <div class="form-group">
+                <label for="tcp_flags_push">TCP PUSH Flag:</label>
+                <input type="number" name="tcp_flags_push" required placeholder="0 or 1" value="0">
+            </div>
+
+            <div class="form-group">
+                <label for="tcp_flags_ack">TCP ACK Flag:</label>
+                <input type="number" name="tcp_flags_ack" required placeholder="0 or 1" value="1">
+            </div>
+
+            <div class="form-group">
+                <label for="ip_flags_mf">IP MF Flag:</label>
+                <input type="number" name="ip_flags_mf" required placeholder="0 or 1" value="0">
+            </div>
+
+            <div class="form-group">
+                <label for="ip_flags_df">IP DF Flag:</label>
+                <input type="number" name="ip_flags_df" required placeholder="0 or 1" value="1">
+            </div>
+
+            <div class="form-group">
+                <label for="ip_flags_rb">IP RB Flag:</label>
+                <input type="number" name="ip_flags_rb" required placeholder="0 or 1" value="0">
+            </div>
+
+            <div class="form-group">
+                <label for="tcp_seq">TCP Sequence Number:</label>
+                <input type="number" name="tcp_seq" required placeholder="Ex: 1" value="1">
+            </div>
+
+            <div class="form-group">
+                <label for="tcp_ack">TCP Acknowledgment Number:</label>
+                <input type="number" name="tcp_ack" required placeholder="Ex: 1" value="1">
+            </div>
+
+            <div class="form-group">
+                <label for="packets">Packets:</label>
+                <input type="number" name="packets" required placeholder="Ex: 10" value="10">
+            </div>
+
+            <div class="form-group">
+                <label for="bytes">Bytes:</label>
+                <input type="number" name="bytes" required placeholder="Ex: 1151" value="1151">
+            </div>
+
+            <div class="form-group">
+                <label for="tx_packets">Tx Packets:</label>
+                <input type="number" name="tx_packets" required placeholder="Ex: 6" value="6">
+            </div>
+
+            <div class="form-group">
+                <label for="tx_bytes">Tx Bytes:</label>
+                <input type="number" name="tx_bytes" required placeholder="Ex: 560" value="560">
+            </div>
+
+            <div class="form-group">
+                <label for="rx_packets">Rx Packets:</label>
+                <input type="number" name="rx_packets" required placeholder="Ex: 4" value="4">
+            </div>
+
+            <div class="form-group">
+                <label for="rx_bytes">Rx Bytes:</label>
+                <input type="number" name="rx_bytes" required placeholder="Ex: 591" value="591">
+            </div>
+
+            <button type="submit">🔍 Predict</button>
+        </form>
+    </div>
+
+    <script>
+        // Show loading spinner when form is submitted
+        document.getElementById('predictionForm').addEventListener('submit', function() {
+            document.getElementById('loadingOverlay').classList.add('active');
+        });
+    </script>
+</body>
+</html>
+
+{% endblock %}

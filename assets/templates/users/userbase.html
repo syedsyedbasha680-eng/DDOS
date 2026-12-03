@@ -1,0 +1,192 @@
+{%load static%}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DDoS Attack Detection System Using Machine Learning</title>
+
+    <style>
+        /* Beautiful DDOS Attack Detection Cyber Security Background */
+        body {
+            margin: 0;
+            background: #0a0e27;
+            background-image:
+                linear-gradient(135deg, rgba(13, 27, 62, 0.95) 0%, rgba(25, 20, 50, 0.95) 100%),
+                repeating-linear-gradient(90deg, transparent, transparent 2px, rgba(0, 255, 255, 0.03) 2px, rgba(0, 255, 255, 0.03) 4px),
+                repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 255, 255, 0.03) 2px, rgba(0, 255, 255, 0.03) 4px);
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            color: #fff;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Cyber Security Network Pattern */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                radial-gradient(circle at 20% 30%, rgba(0, 255, 255, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(255, 0, 100, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(100, 0, 255, 0.1) 0%, transparent 50%);
+            z-index: 0;
+            animation: pulseGlow 8s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        /* Animated Circuit Lines */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                linear-gradient(90deg, transparent 0%, rgba(0, 255, 255, 0.1) 50%, transparent 100%);
+            background-size: 200% 100%;
+            z-index: 0;
+            animation: scanLine 4s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes scanLine {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        /* Ensure content is above background */
+        header, nav, footer {
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            background: linear-gradient(135deg, rgba(213, 0, 109, 0.95) 0%, rgba(255, 182, 193, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            color: #fff;
+            padding: 20px 0;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(213, 0, 109, 0.3);
+            border-bottom: 2px solid rgba(255, 0, 150, 0.5);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+            animation: textGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes textGlow {
+            0%, 100% { text-shadow: 0 0 20px rgba(255, 255, 255, 0.5); }
+            50% { text-shadow: 0 0 30px rgba(255, 255, 255, 0.8); }
+        }
+
+        nav {
+            background: rgba(155, 89, 182, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 10px 0;
+            box-shadow: 0 2px 15px rgba(155, 89, 182, 0.3);
+        }
+
+        nav ul {
+            list-style-type: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+        }
+
+        nav ul li {
+            margin: 0 15px;
+        }
+
+        nav ul li a {
+            text-decoration: none;
+            color: #fff;
+            font-size: 1.1rem;
+            padding: 10px 20px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        nav ul li a.active {
+            background: rgba(44, 62, 80, 0.9);
+            color: #fff;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.4);
+        }
+
+        footer {
+            background: rgba(44, 62, 80, 0.95);
+            backdrop-filter: blur(10px);
+            color: #fff;
+            text-align: center;
+            padding: 10px 0;
+            box-shadow: 0 -2px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        footer p {
+            margin: 0;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>DDoS Attack Detection System Using Machine Learning</h1>
+</header>
+
+<nav>
+    <ul>
+        <li><a href="{% url 'UserHome' %}" class="nav-link">Home</a></li>
+        <li><a href="{% url 'ViewDataset' %}" class="nav-link">Dataset</a></li>
+        <li><a href="{% url 'training_start' %}" class="nav-link">Training</a></li>
+        <li><a href="{% url 'prediction' %}" class="nav-link">Analysis</a></li>
+        <li><a href="{% url 'index' %}" class="nav-link">Logout</a></li>
+    </ul>
+</nav>
+
+<script>
+    // Highlight active navigation link based on current URL
+    document.addEventListener('DOMContentLoaded', function() {
+        const currentPath = window.location.pathname;
+        const navLinks = document.querySelectorAll('.nav-link');
+
+        navLinks.forEach(link => {
+            // Remove active class from all links
+            link.classList.remove('active');
+
+            // Add active class to current page link
+            if (link.getAttribute('href') === currentPath ||
+                (currentPath.includes(link.getAttribute('href')) && link.getAttribute('href') !== '/')) {
+                link.classList.add('active');
+            }
+        });
+    });
+</script>
+{%block contents%}
+{%endblock%}
+
+{% comment %} <footer>
+    <p>&copy; 2026 All Rights Reserved.</p>
+</footer> {% endcomment %}
+</body>
+</html>
