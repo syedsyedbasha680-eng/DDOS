@@ -24,9 +24,18 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-ec)*&z&=!*pptfe=x)gwcf5&&ubu_ll)khp76fib1&p8@bsf7^'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    'ddos-attack-9psl.onrender.com',
+    'localhost',
+    '127.0.0.1',
+    
+]
+
+CSRF_TRUSTED_ORIGINS = [
+    'https://ddos-attack-9psl.onrender.com',
+]
 
 
 # Application definition
